@@ -24,13 +24,14 @@ pnpm start
 ```bash
 pnpm typecheck
 pnpm build
+pnpm test
 ```
 
 ## Intégration continue
 
 [![CI](https://github.com/bloron/deezer-linux-client/actions/workflows/ci.yml/badge.svg)](https://github.com/bloron/deezer-linux-client/actions/workflows/ci.yml)
 
-Les push sur `main` et les pull requests déclenchent un workflow GitHub Actions sur Ubuntu 24.04. Il installe pnpm avec npm, vérifie TypeScript et construit l’AppImage et le `.deb`. Les deux paquets sont téléchargeables pendant 14 jours dans la section **Artifacts** du run, depuis l’onglet [Actions](https://github.com/bloron/deezer-linux-client/actions). Le workflow ne crée **aucune release GitHub** et ne publie pas automatiquement les paquets.
+Les push sur `main` et les pull requests déclenchent un workflow GitHub Actions sur Ubuntu 24.04. Il installe pnpm avec npm, vérifie TypeScript, lance les tests et construit l’AppImage et le `.deb`. Les deux paquets sont téléchargeables pendant 14 jours dans la section **Artifacts** du run, depuis l’onglet [Actions](https://github.com/bloron/deezer-linux-client/actions). Le workflow ne crée **aucune release GitHub** et ne publie pas automatiquement les paquets.
 
 ## Paquets Linux
 
@@ -64,6 +65,10 @@ L’application affiche le lecteur web officiel Deezer. L’identification du na
 ## Instance unique
 
 Une seule instance peut utiliser un même profil utilisateur. Si l’application est lancée une seconde fois, elle réaffiche la fenêtre déjà ouverte (même cachée dans le tray ou minimisée) sans créer un autre lecteur. Le verrou est propre au profil Electron : un profil de données distinct reste indépendant.
+
+## Démarrage à la connexion
+
+Dans le **paquet `.deb` installé**, clique sur **Démarrage à la connexion : désactivé** dans le menu du tray pour activer le démarrage automatique (désactivé par défaut). Le libellé passe alors à **activé** ; un nouveau clic le désactive. Le client créera `~/.config/autostart/deezer-linux-client.desktop` (ou sous `$XDG_CONFIG_HOME/autostart`) ; désactiver l’option retire cette entrée. Il ne modifie ni une entrée préexistante qu’il ne reconnaît pas, ni les paramètres globaux du système. La fenêtre reste masquée au démarrage automatique, mais une ouverture manuelle affiche la fenêtre ; aucune lecture n’est déclenchée volontairement. Si le tray n’est pas disponible, la fenêtre reste visible. Cette option n’est pas affichée en développement ni dans l’AppImage.
 
 ## Contrôles multimédias Linux (MPRIS)
 

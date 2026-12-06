@@ -16,6 +16,7 @@
     "build:linux": "pnpm build && electron-builder --linux AppImage deb --publish never",
     "generate:icon": "node scripts/generate-icon.mjs",
     "start": "pnpm build && electron .",
+    "test": "pnpm build && node --test tests/*.test.mjs",
     "typecheck": "tsc --project tsconfig.json --noEmit"
   },
   "engines": {

@@ -30,6 +30,9 @@ jobs:
       - name: Vérifier TypeScript
         run: pnpm typecheck
 
+      - name: Tester le démarrage automatique
+        run: pnpm test
+
       - name: Construire les paquets Linux
         run: pnpm build:linux
 

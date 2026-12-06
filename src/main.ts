@@ -2,6 +2,7 @@ import { join } from 'node:path'
 
 import { app, BrowserWindow, session, shell } from 'electron'
 
+import { isInstalledDeb } from './autostart.js'
 import { createTray } from './tray.js'
 
 const DEEZER_URL = 'https://www.deezer.com/'
@@ -9,6 +10,7 @@ const ALLOWED_HOSTS = new Set(['www.deezer.com', 'deezer.com', 'account.deezer.c
 let mainWindow: BrowserWindow | null = null
 let appTray: Electron.Tray | null = null
 let isQuitting = false
+let showOnReady = false
 
 function isDeezerPage(value: string): boolean {
   try {
@@ -77,6 +79,7 @@ function configureNavigation(): void {
 
 function createMainWindow(): BrowserWindow {
   const window = new BrowserWindow({
+    show: false,
     title: 'Client musical Linux',
     icon: join(app.getAppPath(), 'assets', 'icon.png'),
     width: 1200,
@@ -125,18 +128,24 @@ if (!app.requestSingleInstanceLock()) {
   app.quit()
 } else {
   app.on('second-instance', () => {
+    showOnReady = true
     showMainWindow()
   })
 
   void app.whenReady().then(() => {
+    const installedDeb = app.isPackaged && process.platform === 'linux' && isInstalledDeb(process.execPath)
+    const startHidden = installedDeb && process.argv.includes('--hidden')
     configureNavigation()
     mainWindow = createMainWindow()
     try {
-      appTray = createTray(mainWindow)
+      appTray = createTray(mainWindow, installedDeb)
     } catch (error) {
       console.error('Icône de tray indisponible :', error)
     }
 
+    if (!startHidden || appTray === null || showOnReady) {
+      showMainWindow()
+    }
     app.on('activate', showMainWindow)
   })
 }

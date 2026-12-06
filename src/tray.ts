@@ -1,6 +1,8 @@
 import { execFile } from 'node:child_process'
 
-import { app, BrowserWindow, Menu, nativeImage, Tray } from 'electron'
+import { app, BrowserWindow, dialog, Menu, nativeImage, Tray } from 'electron'
+
+import { isAutostartEnabled, setAutostartEnabled } from './autostart.js'
 
 type PlayerCommand = 'PlayPause' | 'Next' | 'Previous'
 
@@ -46,12 +48,31 @@ function createTrayIcon(): Electron.NativeImage {
   return nativeImage.createFromBitmap(pixels, { width: size, height: size })
 }
 
-export function createTray(window: BrowserWindow): Tray {
+export function createTray(window: BrowserWindow, allowAutostart: boolean): Tray {
   const tray = new Tray(createTrayIcon())
 
   tray.setToolTip('Client musical Linux')
-  tray.setContextMenu(
-    Menu.buildFromTemplate([
+  const autostartItem: Electron.MenuItemConstructorOptions[] = allowAutostart
+    ? [
+        { type: 'separator' },
+        {
+          label: `Démarrage à la connexion : ${isAutostartEnabled() ? 'activé' : 'désactivé'}`,
+          click: (item) => {
+            try {
+              const enabled = !isAutostartEnabled()
+              setAutostartEnabled(enabled)
+              item.label = `Démarrage à la connexion : ${enabled ? 'activé' : 'désactivé'}`
+              // Linux requires reinstalling the menu after changing a MenuItem.
+              tray.setContextMenu(menu)
+            } catch (error) {
+              console.error('Impossible de modifier le démarrage automatique :', error)
+              dialog.showErrorBox('Démarrage automatique', String(error))
+            }
+          }
+        }
+      ]
+    : []
+  const menu = Menu.buildFromTemplate([
       {
         label: 'Afficher la fenêtre',
         click: () => {
@@ -64,10 +85,11 @@ export function createTray(window: BrowserWindow): Tray {
       { label: 'Lecture / pause', click: () => sendPlayerCommand('PlayPause') },
       { label: 'Morceau suivant', click: () => sendPlayerCommand('Next') },
       { label: 'Morceau précédent', click: () => sendPlayerCommand('Previous') },
+      ...autostartItem,
       { type: 'separator' },
       { label: 'Quitter', click: () => app.quit() }
     ])
-  )
+  tray.setContextMenu(menu)
 
   tray.on('click', () => {
     if (window.isVisible()) {
