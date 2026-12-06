@@ -1,9 +1,6 @@
 import { execFile } from 'node:child_process'
 
-import { app, BrowserWindow, dialog, Menu, nativeImage, Tray } from 'electron'
-
-import { isAutostartEnabled, setAutostartEnabled } from './autostart.js'
-import type { CloseBehavior } from './preferences.js'
+import { app, BrowserWindow, Menu, nativeImage, Tray } from 'electron'
 
 type PlayerCommand = 'PlayPause' | 'Next' | 'Previous'
 
@@ -51,67 +48,30 @@ function createTrayIcon(): Electron.NativeImage {
 
 export function createTray(
   window: BrowserWindow,
-  allowAutostart: boolean,
-  closePreference: {
-    getCloseBehavior: () => CloseBehavior
-    setCloseBehavior: (behavior: CloseBehavior) => void
-  }
-): Tray {
+  preferenceItems: Electron.MenuItemConstructorOptions[]
+): { tray: Tray; menu: Menu } {
   const tray = new Tray(createTrayIcon())
 
   tray.setToolTip('Client musical Linux')
-  const autostartItem: Electron.MenuItemConstructorOptions[] = allowAutostart
-    ? [
-        {
-          label: `Démarrage à la connexion : ${isAutostartEnabled() ? 'activé' : 'désactivé'}`,
-          click: (item) => {
-            try {
-              const enabled = !isAutostartEnabled()
-              setAutostartEnabled(enabled)
-              item.label = `Démarrage à la connexion : ${enabled ? 'activé' : 'désactivé'}`
-              // Linux requires reinstalling the menu after changing a MenuItem.
-              tray.setContextMenu(menu)
-            } catch (error) {
-              console.error('Impossible de modifier le démarrage automatique :', error)
-              dialog.showErrorBox('Démarrage automatique', String(error))
-            }
-          }
-        }
-      ]
-    : []
   const menu = Menu.buildFromTemplate([
-      {
-        label: 'Afficher la fenêtre',
-        click: () => {
-          window.show()
-          window.focus()
-        }
-      },
-      { label: 'Masquer la fenêtre', click: () => window.hide() },
-      { type: 'separator' },
-      { label: 'Lecture / pause', click: () => sendPlayerCommand('PlayPause') },
-      { label: 'Morceau suivant', click: () => sendPlayerCommand('Next') },
-      { label: 'Morceau précédent', click: () => sendPlayerCommand('Previous') },
-      { type: 'separator' },
-      { label: 'Préférences', enabled: false },
-      ...autostartItem,
-      {
-        label: `Fermer la fenêtre : ${closePreference.getCloseBehavior() === 'hide' ? 'masquer' : 'quitter'}`,
-        click: (item) => {
-          try {
-            const behavior = closePreference.getCloseBehavior() === 'hide' ? 'quit' : 'hide'
-            closePreference.setCloseBehavior(behavior)
-            item.label = `Fermer la fenêtre : ${behavior === 'hide' ? 'masquer' : 'quitter'}`
-            tray.setContextMenu(menu)
-          } catch (error) {
-            console.error('Impossible de modifier la préférence de fermeture :', error)
-            dialog.showErrorBox('Préférences', String(error))
-          }
-        }
-      },
-      { type: 'separator' },
-      { label: 'Quitter', click: () => app.quit() }
-    ])
+    {
+      label: 'Afficher la fenêtre',
+      click: () => {
+        window.show()
+        window.focus()
+      }
+    },
+    { label: 'Masquer la fenêtre', click: () => window.hide() },
+    { type: 'separator' },
+    { label: 'Lecture / pause', click: () => sendPlayerCommand('PlayPause') },
+    { label: 'Morceau suivant', click: () => sendPlayerCommand('Next') },
+    { label: 'Morceau précédent', click: () => sendPlayerCommand('Previous') },
+    { type: 'separator' },
+    { label: 'Préférences', enabled: false },
+    ...preferenceItems,
+    { type: 'separator' },
+    { label: 'Quitter', click: () => app.quit() }
+  ])
   tray.setContextMenu(menu)
 
   tray.on('click', () => {
@@ -123,5 +83,5 @@ export function createTray(
     }
   })
 
-  return tray
+  return { tray, menu }
 }

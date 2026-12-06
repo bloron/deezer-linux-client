@@ -62,7 +62,7 @@ Elle nécessite FUSE 2 (`libfuse2` ou `libfuse2t64`, suivant la version d’Ubun
 
 L’application affiche le lecteur web officiel Deezer. L’identification du navigateur retire les marqueurs propres à Electron tout en conservant la version réelle de Chromium ; cela ne change ni les codecs ni les capacités DRM. La lecture dépend toujours de la compatibilité de Deezer avec ce navigateur. Les sessions du navigateur sont conservées dans le profil utilisateur Electron.
 
-La barre de menus native Electron est masquée par défaut ; appuie sur **Alt** pour l’afficher temporairement. Les menus de Deezer et celui du tray restent inchangés.
+La barre de menus native Electron est masquée par défaut ; appuie sur **Alt** pour l’afficher temporairement. Elle propose un menu **Préférences** ; les menus de Deezer et celui du tray restent disponibles.
 
 ## Instance unique
 
@@ -80,11 +80,11 @@ Le lien s’ouvre dans la fenêtre existante, ou lance l’application si elle e
 
 ## Démarrage à la connexion
 
-Dans le **paquet `.deb` installé**, clique sur **Démarrage à la connexion : désactivé** dans le menu du tray pour activer le démarrage automatique (désactivé par défaut). Le libellé passe alors à **activé** ; un nouveau clic le désactive. Le client créera `~/.config/autostart/deezer-linux-client.desktop` (ou sous `$XDG_CONFIG_HOME/autostart`) ; désactiver l’option retire cette entrée. Il ne modifie ni une entrée préexistante qu’il ne reconnaît pas, ni les paramètres globaux du système. La fenêtre reste masquée au démarrage automatique, mais une ouverture manuelle affiche la fenêtre ; aucune lecture n’est déclenchée volontairement. Si le tray n’est pas disponible, la fenêtre reste visible. Cette option n’est pas affichée en développement ni dans l’AppImage.
+Dans le **paquet `.deb` installé**, clique sur **Démarrage à la connexion : désactivé** dans le menu **Préférences** du tray ou de la barre native (**Alt**) pour activer le démarrage automatique (désactivé par défaut). Le libellé passe alors à **activé** dans les deux menus ; un nouveau clic le désactive. Le client créera `~/.config/autostart/deezer-linux-client.desktop` (ou sous `$XDG_CONFIG_HOME/autostart`) ; désactiver l’option retire cette entrée. Il ne modifie ni une entrée préexistante qu’il ne reconnaît pas, ni les paramètres globaux du système. La fenêtre reste masquée au démarrage automatique, mais une ouverture manuelle affiche la fenêtre ; aucune lecture n’est déclenchée volontairement. Si le tray n’est pas disponible, la fenêtre reste visible. Cette option n’est pas affichée en développement ni dans l’AppImage.
 
 ## Préférences
 
-Le menu du tray affiche les réglages disponibles et leur état. **Fermer la fenêtre : masquer** est le choix par défaut ; clique dessus pour passer à **quitter** (et inversement). Ce choix est conservé dans `preferences.json` du profil utilisateur Electron. Quand **quitter** est sélectionné, le bouton Fermer termine l’application, même pendant la lecture et si d’autres fenêtres Deezer sont ouvertes. Un refus de fermeture émis par la page est ignoré uniquement lors d’une demande explicite de fermeture ; sa gestion de la navigation reste inchangée. Si le tray est indisponible, fermer la fenêtre termine toujours l’application. Le réglage du démarrage à la connexion reste réservé au `.deb` installé. Il n’y a pas de réglage de notifications : l’application n’en émet pas encore.
+Le tray et la barre native (**Alt → Préférences**) affichent les mêmes réglages et synchronisent leurs états. **Fermer la fenêtre : masquer** est le choix par défaut ; clique dessus pour passer à **quitter** (et inversement). Ce choix est conservé dans `preferences.json` du profil utilisateur Electron. Quand **quitter** est sélectionné, le bouton Fermer termine l’application, même pendant la lecture et si d’autres fenêtres Deezer sont ouvertes. Un refus de fermeture émis par la page est ignoré uniquement lors d’une demande explicite de fermeture ; sa gestion de la navigation reste inchangée. Si le tray est indisponible, fermer la fenêtre termine toujours l’application. Le réglage du démarrage à la connexion reste réservé au `.deb` installé. Il n’y a pas de réglage de notifications : l’application n’en émet pas encore.
 
 ## Contrôles multimédias Linux (MPRIS)
 

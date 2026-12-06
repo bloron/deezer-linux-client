@@ -1,16 +1,19 @@
 import { join } from 'node:path'
 
-import { app, BrowserWindow, session, shell } from 'electron'
+import { app, BrowserWindow, Menu, MenuItem, session, shell } from 'electron'
 
 import { isInstalledDeb } from './autostart.js'
 import { findDeezerLink, parseDeezerLink } from './deezer-links.js'
 import { loadCloseBehavior, saveCloseBehavior } from './preferences.js'
 import type { CloseBehavior } from './preferences.js'
+import { createPreferenceItems, updatePreferenceLabels } from './preferences-menu.js'
 import { createTray } from './tray.js'
 
 const DEEZER_URL = 'https://www.deezer.com/'
 let mainWindow: BrowserWindow | null = null
 let appTray: Electron.Tray | null = null
+let trayMenu: Menu | null = null
+let applicationMenu: Menu | null = null
 let isQuitting = false
 let showOnReady = false
 let closeBehavior: CloseBehavior = 'hide'
@@ -164,14 +167,42 @@ if (!app.requestSingleInstanceLock()) {
     closeBehavior = loadCloseBehavior(userData)
     configureNavigation()
     mainWindow = createMainWindow(pendingLink ?? DEEZER_URL)
+
+    const preferenceActions = {
+      getCloseBehavior: () => closeBehavior,
+      setCloseBehavior: (behavior: CloseBehavior) => {
+        saveCloseBehavior(userData, behavior)
+        closeBehavior = behavior
+      }
+    }
+    const refreshPreferences = (): void => {
+      if (applicationMenu) {
+        updatePreferenceLabels(applicationMenu, installedDeb, preferenceActions)
+        Menu.setApplicationMenu(applicationMenu)
+      }
+      if (trayMenu && appTray) {
+        updatePreferenceLabels(trayMenu, installedDeb, preferenceActions)
+        // Linux requires resetting a tray menu after changing its items.
+        appTray.setContextMenu(trayMenu)
+      }
+    }
+    const preferenceItems = createPreferenceItems(installedDeb, preferenceActions, refreshPreferences)
+    applicationMenu = Menu.getApplicationMenu() ?? Menu.buildFromTemplate([
+      { role: 'fileMenu' },
+      { role: 'editMenu' },
+      { role: 'viewMenu' },
+      { role: 'windowMenu' }
+    ])
+    applicationMenu.append(new MenuItem({
+      label: 'Préférences',
+      submenu: Menu.buildFromTemplate(preferenceItems)
+    }))
+    Menu.setApplicationMenu(applicationMenu)
+
     try {
-      appTray = createTray(mainWindow, installedDeb, {
-        getCloseBehavior: () => closeBehavior,
-        setCloseBehavior: (behavior) => {
-          saveCloseBehavior(userData, behavior)
-          closeBehavior = behavior
-        }
-      })
+      const created = createTray(mainWindow, preferenceItems)
+      appTray = created.tray
+      trayMenu = created.menu
     } catch (error) {
       console.error('Icône de tray indisponible :', error)
     }
