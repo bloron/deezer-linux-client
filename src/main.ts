@@ -1,7 +1,12 @@
 import { app, BrowserWindow, session, shell } from 'electron'
 
+import { createTray } from './tray.js'
+
 const DEEZER_URL = 'https://www.deezer.com/'
 const ALLOWED_HOSTS = new Set(['www.deezer.com', 'deezer.com', 'account.deezer.com'])
+let mainWindow: BrowserWindow | null = null
+let appTray: Electron.Tray | null = null
+let isQuitting = false
 
 function isDeezerPage(value: string): boolean {
   try {
@@ -68,8 +73,8 @@ function configureNavigation(): void {
   })
 }
 
-function createMainWindow(): void {
-  const mainWindow = new BrowserWindow({
+function createMainWindow(): BrowserWindow {
+  const window = new BrowserWindow({
     title: 'Client musical Linux',
     width: 1200,
     height: 800,
@@ -82,26 +87,47 @@ function createMainWindow(): void {
     }
   })
 
+  window.on('close', (event) => {
+    if (!isQuitting && appTray !== null) {
+      event.preventDefault()
+      window.hide()
+    }
+  })
+
   if (process.env.DEEZER_DEBUG === '1') {
-    mainWindow.webContents.openDevTools({ mode: 'detach' })
+    window.webContents.openDevTools({ mode: 'detach' })
   }
 
-  void mainWindow.loadURL(DEEZER_URL).catch((error: unknown) => {
+  void window.loadURL(DEEZER_URL).catch((error: unknown) => {
     console.error('Impossible de charger Deezer :', error)
   })
+
+  return window
 }
 
 void app.whenReady().then(() => {
   configureNavigation()
-  createMainWindow()
+  mainWindow = createMainWindow()
+  try {
+    appTray = createTray(mainWindow)
+  } catch (error) {
+    console.error('Icône de tray indisponible :', error)
+  }
 
   app.on('activate', () => {
-    if (BrowserWindow.getAllWindows().length === 0) {
-      createMainWindow()
+    if (mainWindow && !mainWindow.isDestroyed()) {
+      mainWindow.show()
+      mainWindow.focus()
     }
   })
 })
 
+app.on('before-quit', () => {
+  isQuitting = true
+})
+
 app.on('window-all-closed', () => {
-  app.quit()
+  if (appTray === null) {
+    app.quit()
+  }
 })

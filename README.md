@@ -26,7 +26,23 @@ pnpm typecheck
 pnpm build
 ```
 
-L’application affiche le lecteur web officiel Deezer. L’identification du navigateur retire les marqueurs propres à Electron tout en conservant la version réelle de Chromium ; cela ne change ni les codecs ni les capacités DRM. La lecture dépend toujours de la compatibilité de Deezer avec ce navigateur. Les sessions du navigateur sont conservées dans le profil utilisateur Electron. MPRIS et l’icône de tray ne sont pas encore implémentés.
+L’application affiche le lecteur web officiel Deezer. L’identification du navigateur retire les marqueurs propres à Electron tout en conservant la version réelle de Chromium ; cela ne change ni les codecs ni les capacités DRM. La lecture dépend toujours de la compatibilité de Deezer avec ce navigateur. Les sessions du navigateur sont conservées dans le profil utilisateur Electron.
+
+## Contrôles multimédias Linux (MPRIS)
+
+Chromium, intégré à Electron, publie déjà le lecteur Deezer sur D-Bus sous un nom du type `org.mpris.MediaPlayer2.chromium.instance<PID>`, avec l’identité `linux-music-client`. Il fournit l’état de lecture, le titre, l’artiste, l’album, la pochette ainsi que les commandes lecture/pause, suivant, précédent et recherche dans le titre. L’application n’ajoute donc **pas de second lecteur MPRIS**, qui ferait apparaître des contrôles en double.
+
+Pour vérifier la présence du lecteur pendant la lecture :
+
+```bash
+busctl --user list | grep org.mpris.MediaPlayer2.chromium
+```
+
+Si `playerctl` est installé, `playerctl -l` permet de voir le lecteur ; utilise son nom affiché avec `playerctl -p NOM_DU_LECTEUR metadata` ou `playerctl -p NOM_DU_LECTEUR play-pause`. Le nom et le PID changent à chaque lancement. Les touches multimédias dépendent aussi de leur configuration dans l’environnement de bureau : teste-les directement dans GNOME ou KDE.
+
+## Icône de tray
+
+L’icône de la zone de notification permet d’afficher ou masquer la fenêtre. Fermer la fenêtre la masque sans arrêter la musique ; utilise **Quitter** dans le menu du tray pour terminer l’application. Les commandes de lecture du tray passent par le lecteur MPRIS de cette instance Electron et nécessitent `busctl` (fourni par `systemd` sur Ubuntu/Debian). Elles sont disponibles après le démarrage du lecteur Deezer. Selon l’environnement de bureau, notamment GNOME, l’affichage de l’icône de tray peut nécessiter une extension StatusNotifier/AppIndicator.
 
 ## Sandbox sur Ubuntu
 
