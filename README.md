@@ -70,6 +70,10 @@ Une seule instance peut utiliser un même profil utilisateur. Si l’application
 
 Dans le **paquet `.deb` installé**, clique sur **Démarrage à la connexion : désactivé** dans le menu du tray pour activer le démarrage automatique (désactivé par défaut). Le libellé passe alors à **activé** ; un nouveau clic le désactive. Le client créera `~/.config/autostart/deezer-linux-client.desktop` (ou sous `$XDG_CONFIG_HOME/autostart`) ; désactiver l’option retire cette entrée. Il ne modifie ni une entrée préexistante qu’il ne reconnaît pas, ni les paramètres globaux du système. La fenêtre reste masquée au démarrage automatique, mais une ouverture manuelle affiche la fenêtre ; aucune lecture n’est déclenchée volontairement. Si le tray n’est pas disponible, la fenêtre reste visible. Cette option n’est pas affichée en développement ni dans l’AppImage.
 
+## Préférences
+
+Le menu du tray affiche les réglages disponibles et leur état. **Fermer la fenêtre : masquer** est le choix par défaut ; clique dessus pour passer à **quitter** (et inversement). Ce choix est conservé dans `preferences.json` du profil utilisateur Electron. Quand **quitter** est sélectionné, le bouton Fermer termine l’application, même pendant la lecture et si d’autres fenêtres Deezer sont ouvertes. Un refus de fermeture émis par la page est ignoré uniquement lors d’une demande explicite de fermeture ; sa gestion de la navigation reste inchangée. Si le tray est indisponible, fermer la fenêtre termine toujours l’application. Le réglage du démarrage à la connexion reste réservé au `.deb` installé. Il n’y a pas de réglage de notifications : l’application n’en émet pas encore.
+
 ## Contrôles multimédias Linux (MPRIS)
 
 Chromium, intégré à Electron, publie déjà le lecteur Deezer sur D-Bus sous un nom du type `org.mpris.MediaPlayer2.chromium.instance<PID>`, avec l’identité `linux-music-client`. Il fournit l’état de lecture, le titre, l’artiste, l’album, la pochette ainsi que les commandes lecture/pause, suivant, précédent et recherche dans le titre. L’application n’ajoute donc **pas de second lecteur MPRIS**, qui ferait apparaître des contrôles en double.

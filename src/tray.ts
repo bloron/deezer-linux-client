@@ -3,6 +3,7 @@ import { execFile } from 'node:child_process'
 import { app, BrowserWindow, dialog, Menu, nativeImage, Tray } from 'electron'
 
 import { isAutostartEnabled, setAutostartEnabled } from './autostart.js'
+import type { CloseBehavior } from './preferences.js'
 
 type PlayerCommand = 'PlayPause' | 'Next' | 'Previous'
 
@@ -48,13 +49,19 @@ function createTrayIcon(): Electron.NativeImage {
   return nativeImage.createFromBitmap(pixels, { width: size, height: size })
 }
 
-export function createTray(window: BrowserWindow, allowAutostart: boolean): Tray {
+export function createTray(
+  window: BrowserWindow,
+  allowAutostart: boolean,
+  closePreference: {
+    getCloseBehavior: () => CloseBehavior
+    setCloseBehavior: (behavior: CloseBehavior) => void
+  }
+): Tray {
   const tray = new Tray(createTrayIcon())
 
   tray.setToolTip('Client musical Linux')
   const autostartItem: Electron.MenuItemConstructorOptions[] = allowAutostart
     ? [
-        { type: 'separator' },
         {
           label: `Démarrage à la connexion : ${isAutostartEnabled() ? 'activé' : 'désactivé'}`,
           click: (item) => {
@@ -85,7 +92,23 @@ export function createTray(window: BrowserWindow, allowAutostart: boolean): Tray
       { label: 'Lecture / pause', click: () => sendPlayerCommand('PlayPause') },
       { label: 'Morceau suivant', click: () => sendPlayerCommand('Next') },
       { label: 'Morceau précédent', click: () => sendPlayerCommand('Previous') },
+      { type: 'separator' },
+      { label: 'Préférences', enabled: false },
       ...autostartItem,
+      {
+        label: `Fermer la fenêtre : ${closePreference.getCloseBehavior() === 'hide' ? 'masquer' : 'quitter'}`,
+        click: (item) => {
+          try {
+            const behavior = closePreference.getCloseBehavior() === 'hide' ? 'quit' : 'hide'
+            closePreference.setCloseBehavior(behavior)
+            item.label = `Fermer la fenêtre : ${behavior === 'hide' ? 'masquer' : 'quitter'}`
+            tray.setContextMenu(menu)
+          } catch (error) {
+            console.error('Impossible de modifier la préférence de fermeture :', error)
+            dialog.showErrorBox('Préférences', String(error))
+          }
+        }
+      },
       { type: 'separator' },
       { label: 'Quitter', click: () => app.quit() }
     ])

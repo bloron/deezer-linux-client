@@ -3,6 +3,8 @@ import { join } from 'node:path'
 import { app, BrowserWindow, session, shell } from 'electron'
 
 import { isInstalledDeb } from './autostart.js'
+import { loadCloseBehavior, saveCloseBehavior } from './preferences.js'
+import type { CloseBehavior } from './preferences.js'
 import { createTray } from './tray.js'
 
 const DEEZER_URL = 'https://www.deezer.com/'
@@ -11,6 +13,7 @@ let mainWindow: BrowserWindow | null = null
 let appTray: Electron.Tray | null = null
 let isQuitting = false
 let showOnReady = false
+let closeBehavior: CloseBehavior = 'hide'
 
 function isDeezerPage(value: string): boolean {
   try {
@@ -78,6 +81,7 @@ function configureNavigation(): void {
 }
 
 function createMainWindow(): BrowserWindow {
+  let closeRequested = false
   const window = new BrowserWindow({
     show: false,
     title: 'Client musical Linux',
@@ -94,9 +98,24 @@ function createMainWindow(): BrowserWindow {
   })
 
   window.on('close', (event) => {
-    if (!isQuitting && appTray !== null) {
+    if (!isQuitting && appTray !== null && closeBehavior === 'hide') {
       event.preventDefault()
       window.hide()
+      return
+    }
+    closeRequested = true
+  })
+  // Deezer may cancel beforeunload while playing. Honor an explicit request
+  // to quit, but keep its unload handler for ordinary page navigation.
+  window.webContents.on('will-prevent-unload', (event) => {
+    if (closeRequested || isQuitting) {
+      event.preventDefault()
+    }
+  })
+  window.on('closed', () => {
+    mainWindow = null
+    if (!isQuitting && closeBehavior === 'quit') {
+      app.quit()
     }
   })
 
@@ -135,10 +154,18 @@ if (!app.requestSingleInstanceLock()) {
   void app.whenReady().then(() => {
     const installedDeb = app.isPackaged && process.platform === 'linux' && isInstalledDeb(process.execPath)
     const startHidden = installedDeb && process.argv.includes('--hidden')
+    const userData = app.getPath('userData')
+    closeBehavior = loadCloseBehavior(userData)
     configureNavigation()
     mainWindow = createMainWindow()
     try {
-      appTray = createTray(mainWindow, installedDeb)
+      appTray = createTray(mainWindow, installedDeb, {
+        getCloseBehavior: () => closeBehavior,
+        setCloseBehavior: (behavior) => {
+          saveCloseBehavior(userData, behavior)
+          closeBehavior = behavior
+        }
+      })
     } catch (error) {
       console.error('Icône de tray indisponible :', error)
     }
@@ -155,7 +182,7 @@ app.on('before-quit', () => {
 })
 
 app.on('window-all-closed', () => {
-  if (appTray === null) {
+  if (appTray === null || closeBehavior === 'quit') {
     app.quit()
   }
 })
