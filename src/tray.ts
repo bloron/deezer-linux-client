@@ -15,7 +15,7 @@ function sendPlayerCommand(command: PlayerCommand): void {
     { timeout: 3000 },
     (error) => {
       if (error) {
-        console.error(`Commande MPRIS ${command} indisponible :`, error.message)
+        console.error(`MPRIS command ${command} unavailable:`, error.message)
       }
     }
   )
@@ -52,25 +52,25 @@ export function createTray(
 ): { tray: Tray; menu: Menu } {
   const tray = new Tray(createTrayIcon())
 
-  tray.setToolTip('Client musical Linux')
+  tray.setToolTip('Linux Music Client')
   const menu = Menu.buildFromTemplate([
     {
-      label: 'Afficher la fenêtre',
+      label: 'Show window',
       click: () => {
         window.show()
         window.focus()
       }
     },
-    { label: 'Masquer la fenêtre', click: () => window.hide() },
+    { label: 'Hide window', click: () => window.hide() },
     { type: 'separator' },
-    { label: 'Lecture / pause', click: () => sendPlayerCommand('PlayPause') },
-    { label: 'Morceau suivant', click: () => sendPlayerCommand('Next') },
-    { label: 'Morceau précédent', click: () => sendPlayerCommand('Previous') },
+    { label: 'Play / pause', click: () => sendPlayerCommand('PlayPause') },
+    { label: 'Next track', click: () => sendPlayerCommand('Next') },
+    { label: 'Previous track', click: () => sendPlayerCommand('Previous') },
     { type: 'separator' },
-    { label: 'Préférences', enabled: false },
+    { label: 'Preferences', enabled: false },
     ...preferenceItems,
     { type: 'separator' },
-    { label: 'Quitter', click: () => app.quit() }
+    { label: 'Quit', click: () => app.quit() }
   ])
   tray.setContextMenu(menu)
 

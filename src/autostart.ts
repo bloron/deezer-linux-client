@@ -7,11 +7,18 @@ const FILENAME = 'deezer-linux-client.desktop'
 const MARKER = 'X-Deezer-Linux-Client-Autostart=true'
 const DESKTOP_ENTRY = `[Desktop Entry]
 Type=Application
-Name=Client musical Linux
+Name=Linux Music Client
 Exec=${LAUNCHER} --hidden
 Terminal=false
 ${MARKER}
 `
+const MANAGED_ENTRY = new RegExp(
+  `^\\[Desktop Entry\\]\nType=Application\nName=[^\r\n]+\nExec=${LAUNCHER} --hidden\nTerminal=false\n${MARKER}\n$`
+)
+
+function isManagedEntry(entry: string): boolean {
+  return MANAGED_ENTRY.test(entry)
+}
 
 export function isInstalledDeb(executable: string): boolean {
   try {
@@ -39,14 +46,15 @@ function readEntry(): string | null {
 }
 
 export function isAutostartEnabled(): boolean {
-  return readEntry() === DESKTOP_ENTRY
+  const entry = readEntry()
+  return entry !== null && isManagedEntry(entry)
 }
 
 export function setAutostartEnabled(enabled: boolean): void {
   const path = autostartPath()
   const current = readEntry()
-  if (current !== null && current !== DESKTOP_ENTRY) {
-    throw new Error(`Entrée de démarrage existante non reconnue : ${path}`)
+  if (current !== null && !isManagedEntry(current)) {
+    throw new Error(`Unrecognized existing autostart entry: ${path}`)
   }
 
   if (enabled) {

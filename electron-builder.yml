@@ -1,5 +1,5 @@
 appId: io.github.bloron.linuxmusicclient
-productName: Client musical Linux
+productName: Linux Music Client
 artifactName: 'deezer-linux-client-${version}-${arch}.${ext}'
 asar: true
 directories:

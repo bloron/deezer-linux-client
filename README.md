@@ -1,18 +1,18 @@
-# Client musical Linux
+# Linux Music Client
 
-Projet provisoire d’un client Deezer non officiel pour Linux, sans affiliation avec Deezer.
+An experimental, unofficial Deezer client for Linux, not affiliated with Deezer.
 
-> **Prototype expérimental** — Ce projet n’a pas vocation à être distribué à grande échelle. Son fonctionnement, sa sécurité et sa compatibilité avec Deezer ne sont pas garantis. Chacun peut l’utiliser à ses propres risques.
+> **Experimental prototype** — This project is not intended for wide distribution. Its functionality, security, and compatibility with Deezer are not guaranteed. Use it at your own risk.
 
-Code distribué sous licence [GPL-3.0-only](LICENSE).
+Code licensed under [GPL-3.0-only](LICENSE).
 
-## Prérequis
+## Requirements
 
-- Node.js 24 LTS (voir `.nvmrc`)
-- pnpm 12.26.0, installé globalement avec npm
-- Une connexion internet et un compte Deezer
+- Node.js 24 LTS (see `.nvmrc`)
+- pnpm 12.26.0, installed globally with npm
+- An internet connection and a Deezer account
 
-## Développement
+## Development
 
 ```bash
 nvm use
@@ -21,7 +21,7 @@ pnpm install
 pnpm start
 ```
 
-## Vérifications
+## Checks
 
 ```bash
 pnpm typecheck
@@ -29,84 +29,84 @@ pnpm build
 pnpm test
 ```
 
-## Intégration continue
+## Continuous integration
 
 [![CI](https://github.com/bloron/deezer-linux-client/actions/workflows/ci.yml/badge.svg)](https://github.com/bloron/deezer-linux-client/actions/workflows/ci.yml)
 
-Les push sur `main` et les pull requests déclenchent un workflow GitHub Actions sur Ubuntu 24.04. Il installe pnpm avec npm, vérifie TypeScript, lance les tests et construit l’AppImage et le `.deb`. Les deux paquets sont téléchargeables pendant 14 jours dans la section **Artifacts** du run, depuis l’onglet [Actions](https://github.com/bloron/deezer-linux-client/actions). Le workflow ne crée **aucune release GitHub** et ne publie pas automatiquement les paquets.
+Pushes to `main` and pull requests trigger a GitHub Actions workflow on Ubuntu 24.04. It installs pnpm with npm, checks TypeScript, runs the tests, and builds the AppImage and `.deb`. Both packages can be downloaded for 14 days from the run's **Artifacts** section on the [Actions](https://github.com/bloron/deezer-linux-client/actions) tab. The workflow does **not create a GitHub release** or publish packages automatically.
 
-## Paquets Linux
+## Linux packages
 
-Construire les deux paquets (x86-64 sur une machine x86-64) :
+Build both packages (x86-64 on an x86-64 machine):
 
 ```bash
 pnpm build:linux
 ```
 
-Les fichiers `release/deezer-linux-client-0.1.0-amd64.deb` et `release/deezer-linux-client-0.1.0-x86_64.AppImage` sont générés localement et ne sont pas suivis par Git. L’icône du paquet, indépendante de la marque Deezer, peut être régénérée avec `pnpm generate:icon`.
+The files `release/deezer-linux-client-0.1.0-amd64.deb` and `release/deezer-linux-client-0.1.0-x86_64.AppImage` are generated locally and are not tracked by Git. The package icon, which does not use Deezer branding, can be regenerated with `pnpm generate:icon`.
 
-Pour installer le paquet Debian/Ubuntu :
+To install the Debian/Ubuntu package:
 
 ```bash
 sudo apt install ./release/deezer-linux-client-0.1.0-amd64.deb
 deezer-linux-client
 ```
 
-Le `.deb` installe automatiquement son propre profil AppArmor dans `/etc/apparmor.d/deezer-linux-client` (retiré à la désinstallation). Il **ne remplace pas** le profil de développement `/etc/apparmor.d/linux-music-client`.
+The `.deb` automatically installs its own AppArmor profile at `/etc/apparmor.d/deezer-linux-client` (removed on uninstall). It **does not replace** the development profile at `/etc/apparmor.d/linux-music-client`.
 
-Pour lancer l’AppImage :
+To run the AppImage:
 
 ```bash
 ./release/deezer-linux-client-0.1.0-x86_64.AppImage
 ```
 
-Elle nécessite FUSE 2 (`libfuse2` ou `libfuse2t64`, suivant la version d’Ubuntu). Sans FUSE 2, l’extraction temporaire fonctionne sur certaines machines avec `APPIMAGE_EXTRACT_AND_RUN=1 ./release/deezer-linux-client-0.1.0-x86_64.AppImage`, mais elle est plus lente. L’AppImage n’installe **pas** de profil AppArmor : si le sandbox Chromium échoue avec `No usable sandbox`, privilégie le `.deb` plutôt que `--no-sandbox`. L’installation, la connexion, la lecture et le tray ont été validés avec le `.deb` sur Ubuntu ; l’AppImage n’a été démarrée ici que par extraction, sans test de lecture.
+It requires FUSE 2 (`libfuse2` or `libfuse2t64`, depending on the Ubuntu version). Without FUSE 2, temporary extraction works on some machines with `APPIMAGE_EXTRACT_AND_RUN=1 ./release/deezer-linux-client-0.1.0-x86_64.AppImage`, but is slower. The AppImage does **not** install an AppArmor profile: if the Chromium sandbox fails with `No usable sandbox`, prefer the `.deb` rather than `--no-sandbox`. Installation, sign-in, playback, and the tray were verified with the `.deb` on Ubuntu; the AppImage was only started here via extraction, without a playback test.
 
-L’application affiche le lecteur web officiel Deezer. L’identification du navigateur retire les marqueurs propres à Electron tout en conservant la version réelle de Chromium ; cela ne change ni les codecs ni les capacités DRM. La lecture dépend toujours de la compatibilité de Deezer avec ce navigateur. Les sessions du navigateur sont conservées dans le profil utilisateur Electron.
+The application displays the official Deezer web player. Browser identification removes Electron-specific markers while retaining the actual Chromium version; it does not change codecs or DRM capabilities. Playback still depends on Deezer's compatibility with this browser. Browser sessions are kept in the Electron user profile.
 
-La barre de menus native Electron est masquée par défaut ; appuie sur **Alt** pour l’afficher temporairement. Elle propose un menu **Préférences** ; les menus de Deezer et celui du tray restent disponibles.
+The native Electron menu bar is hidden by default; press **Alt** to show it temporarily. It has a **Preferences** menu; the Deezer menus and tray menu remain available.
 
-## Instance unique
+## Single instance
 
-Une seule instance peut utiliser un même profil utilisateur. Si l’application est lancée une seconde fois, elle réaffiche la fenêtre déjà ouverte (même cachée dans le tray ou minimisée) sans créer un autre lecteur. Le verrou est propre au profil Electron : un profil de données distinct reste indépendant.
+Only one instance can use a given user profile. If the application is launched again, it restores the existing window (even if it is hidden in the tray or minimized) without creating another player. The lock is specific to the Electron profile: a separate data profile remains independent.
 
-## Ouvrir un lien Deezer
+## Open a Deezer link
 
-Passe une URL Deezer à la commande du paquet installé :
+Pass a Deezer URL to the installed package's command:
 
 ```bash
 deezer-linux-client 'https://www.deezer.com/fr/album/123'
 ```
 
-Le lien s’ouvre dans la fenêtre existante, ou lance l’application si elle est fermée. Les URL HTTPS de `deezer.com`, `www.deezer.com`, `account.deezer.com` et les liens courts `link.deezer.com` sont acceptés ; les autres URL passées en argument sont ignorées. Il n’y a **aucune intégration au navigateur** : cliquer sur un lien dans celui-ci continue de l’ouvrir normalement, et le client ne se déclare pas navigateur par défaut. L’AppImage accepte aussi les URL en argument.
+The link opens in the existing window, or starts the application if it is closed. HTTPS URLs for `deezer.com`, `www.deezer.com`, and `account.deezer.com`, as well as `link.deezer.com` short links, are accepted; other URLs passed as arguments are ignored. There is **no browser integration**: clicking a link in your browser still opens it normally, and the client does not register as the default browser. The AppImage also accepts URLs as arguments.
 
-## Démarrage à la connexion
+## Start on login
 
-Dans le **paquet `.deb` installé**, clique sur **Démarrage à la connexion : désactivé** dans le menu **Préférences** du tray ou de la barre native (**Alt**) pour activer le démarrage automatique (désactivé par défaut). Le libellé passe alors à **activé** dans les deux menus ; un nouveau clic le désactive. Le client créera `~/.config/autostart/deezer-linux-client.desktop` (ou sous `$XDG_CONFIG_HOME/autostart`) ; désactiver l’option retire cette entrée. Il ne modifie ni une entrée préexistante qu’il ne reconnaît pas, ni les paramètres globaux du système. La fenêtre reste masquée au démarrage automatique, mais une ouverture manuelle affiche la fenêtre ; aucune lecture n’est déclenchée volontairement. Si le tray n’est pas disponible, la fenêtre reste visible. Cette option n’est pas affichée en développement ni dans l’AppImage.
+In the **installed `.deb` package**, click **Start on login: disabled** in the tray's or native menu's (**Alt**) **Preferences** to enable autostart (disabled by default). The label changes to **enabled** in both menus; click again to disable it. The client creates `~/.config/autostart/deezer-linux-client.desktop` (or an entry under `$XDG_CONFIG_HOME/autostart`); disabling the option removes that entry. It does not modify an existing entry it does not recognize or any global system settings. The window stays hidden when started automatically, but a manual launch shows it; playback is not intentionally started. If the tray is unavailable, the window stays visible. This option is not shown in development or in the AppImage.
 
-## Préférences
+## Preferences
 
-Le tray et la barre native (**Alt → Préférences**) affichent les mêmes réglages et synchronisent leurs états. **Fermer la fenêtre : masquer** est le choix par défaut ; clique dessus pour passer à **quitter** (et inversement). Ce choix est conservé dans `preferences.json` du profil utilisateur Electron. Quand **quitter** est sélectionné, le bouton Fermer termine l’application, même pendant la lecture et si d’autres fenêtres Deezer sont ouvertes. Un refus de fermeture émis par la page est ignoré uniquement lors d’une demande explicite de fermeture ; sa gestion de la navigation reste inchangée. Si le tray est indisponible, fermer la fenêtre termine toujours l’application. Le réglage du démarrage à la connexion reste réservé au `.deb` installé. Il n’y a pas de réglage de notifications : l’application n’en émet pas encore.
+The tray and native menu (**Alt → Preferences**) show the same settings and keep their states synchronized. **Close window: hide** is the default; click it to switch to **quit** (and vice versa). This choice is stored in `preferences.json` in the Electron user profile. When **quit** is selected, the Close button exits the application, even during playback or when other Deezer windows are open. A close cancellation from the page is ignored only for an explicit close request; its navigation handling is unchanged. If the tray is unavailable, closing the window always exits the application. Start-on-login remains available only in the installed `.deb`. There is no notification setting: the application does not send notifications yet.
 
-## Contrôles multimédias Linux (MPRIS)
+## Linux media controls (MPRIS)
 
-Chromium, intégré à Electron, publie déjà le lecteur Deezer sur D-Bus sous un nom du type `org.mpris.MediaPlayer2.chromium.instance<PID>`, avec l’identité `linux-music-client`. Il fournit l’état de lecture, le titre, l’artiste, l’album, la pochette ainsi que les commandes lecture/pause, suivant, précédent et recherche dans le titre. L’application n’ajoute donc **pas de second lecteur MPRIS**, qui ferait apparaître des contrôles en double.
+Chromium, embedded in Electron, already publishes the Deezer player on D-Bus under a name such as `org.mpris.MediaPlayer2.chromium.instance<PID>`, with the identity `linux-music-client`. It provides playback state, title, artist, album, cover art, and play/pause, next, previous, and seek controls. The application therefore does **not add a second MPRIS player**, which would create duplicate controls.
 
-Pour vérifier la présence du lecteur pendant la lecture :
+To check that the player is present during playback:
 
 ```bash
 busctl --user list | grep org.mpris.MediaPlayer2.chromium
 ```
 
-Si `playerctl` est installé, `playerctl -l` permet de voir le lecteur ; utilise son nom affiché avec `playerctl -p NOM_DU_LECTEUR metadata` ou `playerctl -p NOM_DU_LECTEUR play-pause`. Le nom et le PID changent à chaque lancement. Les touches multimédias dépendent aussi de leur configuration dans l’environnement de bureau : teste-les directement dans GNOME ou KDE.
+If `playerctl` is installed, `playerctl -l` lists the player; use its displayed name with `playerctl -p PLAYER_NAME metadata` or `playerctl -p PLAYER_NAME play-pause`. The name and PID change on each launch. Media keys also depend on your desktop environment's configuration: test them directly in GNOME or KDE.
 
-## Icône de tray
+## Tray icon
 
-L’icône de la zone de notification permet d’afficher ou masquer la fenêtre. Fermer la fenêtre la masque sans arrêter la musique ; utilise **Quitter** dans le menu du tray pour terminer l’application. Les commandes de lecture du tray passent par le lecteur MPRIS de cette instance Electron et nécessitent `busctl` (fourni par `systemd` sur Ubuntu/Debian). Elles sont disponibles après le démarrage du lecteur Deezer. Selon l’environnement de bureau, notamment GNOME, l’affichage de l’icône de tray peut nécessiter une extension StatusNotifier/AppIndicator.
+The notification-area icon shows or hides the window. Closing the window hides it without stopping the music; use **Quit** in the tray menu to exit. The tray's playback commands use the MPRIS player of this Electron instance and require `busctl` (provided by `systemd` on Ubuntu/Debian). They are available after the Deezer player starts. Depending on the desktop environment, particularly GNOME, showing the tray icon may require a StatusNotifier/AppIndicator extension.
 
-## Sandbox sur Ubuntu
+## Sandbox on Ubuntu
 
-Sur Ubuntu 23.10+, AppArmor peut refuser la création des namespaces du sandbox Chromium pour le binaire Electron installé dans `node_modules`. Si `pnpm start` échoue avec `No usable sandbox`, crée un profil **ciblé sur le chemin absolu du binaire** (à refaire si ce chemin change après une mise à jour d’Electron) :
+On Ubuntu 23.10+, AppArmor may prevent creation of Chromium sandbox namespaces for the Electron binary installed in `node_modules`. If `pnpm start` fails with `No usable sandbox`, create a profile **targeted at the binary's absolute path** (repeat if the path changes after an Electron update):
 
 ```bash
 ELECTRON_BIN="$(realpath node_modules/electron/dist/electron)"
@@ -115,34 +115,34 @@ sudo apparmor_parser -r /etc/apparmor.d/linux-music-client
 pnpm start
 ```
 
-**Après un `pnpm install` ou un changement de dépendances**, le chemin sous `node_modules/.pnpm/` peut changer même si la version d’Electron reste identique. Si l’erreur SUID réapparaît, ferme l’application et **réexécute tout le bloc ci-dessus** : `realpath` récupère le nouveau binaire et `apparmor_parser -r` remplace le profil de développement existant. Ne modifie pas les droits de `chrome-sandbox` dans `node_modules` pour contourner ce problème.
+**After `pnpm install` or a dependency change**, the path under `node_modules/.pnpm/` may change even if the Electron version stays the same. If the SUID error reappears, close the application and **rerun the entire block above**: `realpath` locates the new binary and `apparmor_parser -r` replaces the existing development profile. Do not change the permissions of `chrome-sandbox` in `node_modules` to work around this issue.
 
-Le profil `unconfined` est une exception AppArmor **limitée à ce chemin** pour permettre `userns` ; le sandbox Chromium reste actif. Ne lance pas ce client web avec `--no-sandbox` et ne désactive pas la restriction AppArmor globalement. Ce profil donne aussi le droit `userns` à tout autre binaire exécuté à ce chemin : ne place pas le projet dans un dossier accessible en écriture à d’autres utilisateurs.
+The `unconfined` profile is an AppArmor exception **limited to this path** to allow `userns`; the Chromium sandbox stays active. Do not run this web client with `--no-sandbox` or disable the AppArmor restriction globally. The profile also grants `userns` to any other binary run from this path: do not place the project in a directory that other users can write to.
 
-### Retirer l’autorisation AppArmor
+### Remove the AppArmor permission
 
-Ferme d’abord l’application, puis décharge le profil **avant** de supprimer son fichier :
+First close the application, then unload the profile **before** deleting its file:
 
 ```bash
 sudo apparmor_parser -R /etc/apparmor.d/linux-music-client
 sudo rm /etc/apparmor.d/linux-music-client
 ```
 
-Cette procédure ne retire que l’exception `userns` créée pour ce projet ; elle ne change pas la configuration globale d’AppArmor. Sans autre méthode de sandbox configurée, `pnpm start` échouera de nouveau avec `No usable sandbox` sur les systèmes concernés.
+This procedure removes only the `userns` exception created for this project; it does not change the global AppArmor configuration. Without another sandbox method configured, `pnpm start` will fail again with `No usable sandbox` on affected systems.
 
-## Limites de cette étape
+## Current limitations
 
-Seuls `deezer.com`, `www.deezer.com`, `account.deezer.com` et `link.deezer.com` peuvent s’ouvrir dans l’application. Les autres liens HTTPS rencontrés pendant la navigation s’ouvrent dans le navigateur système ; les liens non HTTPS sont bloqués. Certains parcours de connexion utilisant un fournisseur externe peuvent donc ne pas fonctionner pour l’instant. Les permissions web (microphone, notifications, etc.) sont refusées.
+Only `deezer.com`, `www.deezer.com`, `account.deezer.com`, and `link.deezer.com` can open in the application. Other HTTPS links encountered during navigation open in the system browser; non-HTTPS links are blocked. Some sign-in flows involving an external provider may therefore not work yet. Web permissions (microphone, notifications, etc.) are denied.
 
-## Diagnostic de lecture
+## Playback diagnostics
 
-Si Deezer affiche « cette version de ton navigateur » ou refuse de lire un morceau, vérifie d’abord que la lecture fonctionne sur le même compte dans un Chrome ou Firefox récent. Pour examiner le navigateur intégré, ouvre les outils de développement :
+If Deezer reports that your browser version is unsupported or refuses to play a track, first check whether playback works with the same account in a recent Chrome or Firefox. To inspect the embedded browser, open developer tools:
 
 ```bash
 DEEZER_DEBUG=1 pnpm start
 ```
 
-Dans l’onglet **Console**, exécute la commande suivante **sur la page Deezer** :
+In the **Console** tab, run the following command **on the Deezer page**:
 
 ```js
 ({
@@ -153,4 +153,4 @@ Dans l’onglet **Console**, exécute la commande suivante **sur la page Deezer*
 })
 ```
 
-Après chaque modification de l’identification du navigateur, ferme et relance complètement l’application avant de réessayer la lecture. Compare ces résultats avec ceux de Chrome ou Firefox. Ne partage pas de captures des onglets *Network* ou *Application* : ils peuvent contenir des identifiants de session. Ce diagnostic ne prouve pas à lui seul la compatibilité avec une éventuelle protection DRM ; il aide à distinguer un navigateur refusé d’un codec manquant.
+After changing browser identification, fully close and relaunch the application before trying playback again. Compare these results with Chrome or Firefox. Do not share screenshots of the *Network* or *Application* tabs: they may contain session credentials. This diagnostic alone does not establish compatibility with any DRM protection; it helps distinguish a rejected browser from a missing codec.

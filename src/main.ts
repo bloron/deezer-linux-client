@@ -27,7 +27,7 @@ function openExternalHttps(value: string): void {
   try {
     if (new URL(value).protocol === 'https:') {
       void shell.openExternal(value).catch((error: unknown) => {
-        console.error('Impossible d’ouvrir le lien externe :', error)
+        console.error('Unable to open external link:', error)
       })
     }
   } catch {
@@ -84,7 +84,7 @@ function createMainWindow(initialUrl: string): BrowserWindow {
   const window = new BrowserWindow({
     show: false,
     autoHideMenuBar: true,
-    title: 'Client musical Linux',
+    title: 'Linux Music Client',
     icon: join(app.getAppPath(), 'assets', 'icon.png'),
     width: 1200,
     height: 800,
@@ -124,7 +124,7 @@ function createMainWindow(initialUrl: string): BrowserWindow {
   }
 
   void window.loadURL(initialUrl).catch((error: unknown) => {
-    console.error('Impossible de charger Deezer :', error)
+    console.error('Unable to load Deezer:', error)
   })
 
   return window
@@ -152,7 +152,7 @@ if (!app.requestSingleInstanceLock()) {
       pendingLink = link
       if (mainWindow && !mainWindow.isDestroyed()) {
         void mainWindow.loadURL(link).catch((error: unknown) => {
-          console.error('Impossible d’ouvrir le lien Deezer :', error)
+          console.error('Unable to open Deezer link:', error)
         })
       }
     }
@@ -194,7 +194,7 @@ if (!app.requestSingleInstanceLock()) {
       { role: 'windowMenu' }
     ])
     applicationMenu.append(new MenuItem({
-      label: 'Préférences',
+      label: 'Preferences',
       submenu: Menu.buildFromTemplate(preferenceItems)
     }))
     Menu.setApplicationMenu(applicationMenu)
@@ -204,7 +204,7 @@ if (!app.requestSingleInstanceLock()) {
       appTray = created.tray
       trayMenu = created.menu
     } catch (error) {
-      console.error('Icône de tray indisponible :', error)
+      console.error('Tray icon unavailable:', error)
     }
 
     if (!startHidden || appTray === null || showOnReady) {

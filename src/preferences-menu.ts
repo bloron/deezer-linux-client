@@ -10,15 +10,15 @@ export interface PreferenceActions {
 
 function autostartLabel(): string {
   try {
-    return `Démarrage à la connexion : ${isAutostartEnabled() ? 'activé' : 'désactivé'}`
+    return `Start on login: ${isAutostartEnabled() ? 'enabled' : 'disabled'}`
   } catch (error) {
-    console.error('Impossible de lire le démarrage automatique :', error)
-    return 'Démarrage à la connexion : indisponible'
+    console.error('Unable to read autostart status:', error)
+    return 'Start on login: unavailable'
   }
 }
 
 function closeLabel(behavior: CloseBehavior): string {
-  return `Fermer la fenêtre : ${behavior === 'hide' ? 'masquer' : 'quitter'}`
+  return `Close window: ${behavior === 'hide' ? 'hide' : 'quit'}`
 }
 
 export function createPreferenceItems(
@@ -36,8 +36,8 @@ export function createPreferenceItems(
               setAutostartEnabled(!isAutostartEnabled())
               onChange()
             } catch (error) {
-              console.error('Impossible de modifier le démarrage automatique :', error)
-              dialog.showErrorBox('Démarrage automatique', String(error))
+              console.error('Unable to change autostart setting:', error)
+              dialog.showErrorBox('Autostart', String(error))
             }
           }
         }]
@@ -51,8 +51,8 @@ export function createPreferenceItems(
           actions.setCloseBehavior(behavior)
           onChange()
         } catch (error) {
-          console.error('Impossible de modifier la préférence de fermeture :', error)
-          dialog.showErrorBox('Préférences', String(error))
+          console.error('Unable to change close preference:', error)
+          dialog.showErrorBox('Preferences', String(error))
         }
       }
     }

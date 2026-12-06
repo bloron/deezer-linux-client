@@ -13,30 +13,30 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
-      - name: Récupérer le code
+      - name: Check out code
         uses: actions/checkout@v4
 
-      - name: Installer Node.js
+      - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
           node-version-file: .nvmrc
 
-      - name: Installer pnpm avec npm
+      - name: Install pnpm with npm
         run: npm install --global pnpm@12.26.0
 
-      - name: Installer les dépendances
+      - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Vérifier TypeScript
+      - name: Check TypeScript
         run: pnpm typecheck
 
-      - name: Tester le démarrage automatique
+      - name: Run tests
         run: pnpm test
 
-      - name: Construire les paquets Linux
+      - name: Build Linux packages
         run: pnpm build:linux
 
-      - name: Conserver les paquets comme artefacts du run
+      - name: Upload packages as workflow artifacts
         uses: actions/upload-artifact@v4
         with:
           name: linux-packages

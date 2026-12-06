@@ -17,7 +17,7 @@ export function loadCloseBehavior(userData: string): CloseBehavior {
     }
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code !== 'ENOENT') {
-      console.error('Préférences illisibles, comportement par défaut utilisé :', error)
+      console.error('Unable to read preferences; using the default behavior:', error)
     }
   }
   return 'hide'
