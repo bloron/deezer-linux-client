@@ -2,10 +2,19 @@
   "name": "linux-music-client",
   "version": "0.1.0",
   "private": true,
+  "author": {
+    "name": "bloron",
+    "email": "bastien.loron@free.fr"
+  },
+  "desktopName": "deezer-linux-client",
   "description": "Unofficial Linux desktop music client",
+  "homepage": "https://github.com/bloron/deezer-linux-client",
+  "license": "GPL-3.0-only",
   "main": "dist/main.js",
   "scripts": {
     "build": "tsc --project tsconfig.json",
+    "build:linux": "pnpm build && electron-builder --linux AppImage deb",
+    "generate:icon": "node scripts/generate-icon.mjs",
     "start": "pnpm build && electron .",
     "typecheck": "tsc --project tsconfig.json --noEmit"
   },
@@ -16,6 +25,7 @@
   "devDependencies": {
     "@types/node": "^24.19.4",
     "electron": "^45.6.1",
+    "electron-builder": "26.18.0",
     "typescript": "^7.0.2"
   }
 }

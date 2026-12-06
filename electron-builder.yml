@@ -1,0 +1,21 @@
+appId: io.github.bloron.linuxmusicclient
+productName: Client musical Linux
+artifactName: 'deezer-linux-client-${version}-${arch}.${ext}'
+asar: true
+directories:
+  output: release
+files:
+  - dist/**/*
+  - assets/icon.png
+extraResources:
+  - LICENSE
+linux:
+  category: AudioVideo
+  icon: assets/icon.png
+  syncDesktopName: true
+  executableName: deezer-linux-client
+  target:
+    - AppImage
+    - deb
+deb:
+  packageName: deezer-linux-client

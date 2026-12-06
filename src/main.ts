@@ -1,3 +1,5 @@
+import { join } from 'node:path'
+
 import { app, BrowserWindow, session, shell } from 'electron'
 
 import { createTray } from './tray.js'
@@ -76,6 +78,7 @@ function configureNavigation(): void {
 function createMainWindow(): BrowserWindow {
   const window = new BrowserWindow({
     title: 'Client musical Linux',
+    icon: join(app.getAppPath(), 'assets', 'icon.png'),
     width: 1200,
     height: 800,
     minWidth: 800,

@@ -26,6 +26,33 @@ pnpm typecheck
 pnpm build
 ```
 
+## Paquets Linux
+
+Construire les deux paquets (x86-64 sur une machine x86-64) :
+
+```bash
+pnpm build:linux
+```
+
+Les fichiers `release/deezer-linux-client-0.1.0-amd64.deb` et `release/deezer-linux-client-0.1.0-x86_64.AppImage` sont générés localement et ne sont pas suivis par Git. L’icône du paquet, indépendante de la marque Deezer, peut être régénérée avec `pnpm generate:icon`.
+
+Pour installer le paquet Debian/Ubuntu :
+
+```bash
+sudo apt install ./release/deezer-linux-client-0.1.0-amd64.deb
+deezer-linux-client
+```
+
+Le `.deb` installe automatiquement son propre profil AppArmor dans `/etc/apparmor.d/deezer-linux-client` (retiré à la désinstallation). Il **ne remplace pas** le profil de développement `/etc/apparmor.d/linux-music-client`.
+
+Pour lancer l’AppImage :
+
+```bash
+./release/deezer-linux-client-0.1.0-x86_64.AppImage
+```
+
+Elle nécessite FUSE 2 (`libfuse2` ou `libfuse2t64`, suivant la version d’Ubuntu). Sans FUSE 2, l’extraction temporaire fonctionne sur certaines machines avec `APPIMAGE_EXTRACT_AND_RUN=1 ./release/deezer-linux-client-0.1.0-x86_64.AppImage`, mais elle est plus lente. L’AppImage n’installe **pas** de profil AppArmor : si le sandbox Chromium échoue avec `No usable sandbox`, privilégie le `.deb` plutôt que `--no-sandbox`. L’installation et la lecture avec le `.deb` restent à valider sur une machine équipée d’Ubuntu/Debian ; seule la construction des deux paquets et le démarrage de l’AppImage par extraction ont été testés ici.
+
 L’application affiche le lecteur web officiel Deezer. L’identification du navigateur retire les marqueurs propres à Electron tout en conservant la version réelle de Chromium ; cela ne change ni les codecs ni les capacités DRM. La lecture dépend toujours de la compatibilité de Deezer avec ce navigateur. Les sessions du navigateur sont conservées dans le profil utilisateur Electron.
 
 ## Contrôles multimédias Linux (MPRIS)
