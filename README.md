@@ -66,6 +66,16 @@ L’application affiche le lecteur web officiel Deezer. L’identification du na
 
 Une seule instance peut utiliser un même profil utilisateur. Si l’application est lancée une seconde fois, elle réaffiche la fenêtre déjà ouverte (même cachée dans le tray ou minimisée) sans créer un autre lecteur. Le verrou est propre au profil Electron : un profil de données distinct reste indépendant.
 
+## Ouvrir un lien Deezer
+
+Passe une URL Deezer à la commande du paquet installé :
+
+```bash
+deezer-linux-client 'https://www.deezer.com/fr/album/123'
+```
+
+Le lien s’ouvre dans la fenêtre existante, ou lance l’application si elle est fermée. Les URL HTTPS de `deezer.com`, `www.deezer.com`, `account.deezer.com` et les liens courts `link.deezer.com` sont acceptés ; les autres URL passées en argument sont ignorées. Il n’y a **aucune intégration au navigateur** : cliquer sur un lien dans celui-ci continue de l’ouvrir normalement, et le client ne se déclare pas navigateur par défaut. L’AppImage accepte aussi les URL en argument.
+
 ## Démarrage à la connexion
 
 Dans le **paquet `.deb` installé**, clique sur **Démarrage à la connexion : désactivé** dans le menu du tray pour activer le démarrage automatique (désactivé par défaut). Le libellé passe alors à **activé** ; un nouveau clic le désactive. Le client créera `~/.config/autostart/deezer-linux-client.desktop` (ou sous `$XDG_CONFIG_HOME/autostart`) ; désactiver l’option retire cette entrée. Il ne modifie ni une entrée préexistante qu’il ne reconnaît pas, ni les paramètres globaux du système. La fenêtre reste masquée au démarrage automatique, mais une ouverture manuelle affiche la fenêtre ; aucune lecture n’est déclenchée volontairement. Si le tray n’est pas disponible, la fenêtre reste visible. Cette option n’est pas affichée en développement ni dans l’AppImage.
@@ -118,7 +128,7 @@ Cette procédure ne retire que l’exception `userns` créée pour ce projet ; e
 
 ## Limites de cette étape
 
-Seuls `deezer.com`, `www.deezer.com` et `account.deezer.com` peuvent s’ouvrir dans l’application. Les autres liens HTTPS s’ouvrent dans le navigateur système ; les liens non HTTPS sont bloqués. Certains parcours de connexion utilisant un fournisseur externe peuvent donc ne pas fonctionner pour l’instant. Les permissions web (microphone, notifications, etc.) sont refusées.
+Seuls `deezer.com`, `www.deezer.com`, `account.deezer.com` et `link.deezer.com` peuvent s’ouvrir dans l’application. Les autres liens HTTPS rencontrés pendant la navigation s’ouvrent dans le navigateur système ; les liens non HTTPS sont bloqués. Certains parcours de connexion utilisant un fournisseur externe peuvent donc ne pas fonctionner pour l’instant. Les permissions web (microphone, notifications, etc.) sont refusées.
 
 ## Diagnostic de lecture
 

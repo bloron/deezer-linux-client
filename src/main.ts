@@ -3,25 +3,21 @@ import { join } from 'node:path'
 import { app, BrowserWindow, session, shell } from 'electron'
 
 import { isInstalledDeb } from './autostart.js'
+import { findDeezerLink, parseDeezerLink } from './deezer-links.js'
 import { loadCloseBehavior, saveCloseBehavior } from './preferences.js'
 import type { CloseBehavior } from './preferences.js'
 import { createTray } from './tray.js'
 
 const DEEZER_URL = 'https://www.deezer.com/'
-const ALLOWED_HOSTS = new Set(['www.deezer.com', 'deezer.com', 'account.deezer.com'])
 let mainWindow: BrowserWindow | null = null
 let appTray: Electron.Tray | null = null
 let isQuitting = false
 let showOnReady = false
 let closeBehavior: CloseBehavior = 'hide'
+let pendingLink = findDeezerLink(process.argv)
 
 function isDeezerPage(value: string): boolean {
-  try {
-    const url = new URL(value)
-    return url.protocol === 'https:' && ALLOWED_HOSTS.has(url.hostname)
-  } catch {
-    return false
-  }
+  return parseDeezerLink(value) !== null
 }
 
 function openExternalHttps(value: string): void {
@@ -80,7 +76,7 @@ function configureNavigation(): void {
   })
 }
 
-function createMainWindow(): BrowserWindow {
+function createMainWindow(initialUrl: string): BrowserWindow {
   let closeRequested = false
   const window = new BrowserWindow({
     show: false,
@@ -123,7 +119,7 @@ function createMainWindow(): BrowserWindow {
     window.webContents.openDevTools({ mode: 'detach' })
   }
 
-  void window.loadURL(DEEZER_URL).catch((error: unknown) => {
+  void window.loadURL(initialUrl).catch((error: unknown) => {
     console.error('Impossible de charger Deezer :', error)
   })
 
@@ -146,7 +142,16 @@ function showMainWindow(): void {
 if (!app.requestSingleInstanceLock()) {
   app.quit()
 } else {
-  app.on('second-instance', () => {
+  app.on('second-instance', (_event, argv) => {
+    const link = findDeezerLink(argv)
+    if (link !== null) {
+      pendingLink = link
+      if (mainWindow && !mainWindow.isDestroyed()) {
+        void mainWindow.loadURL(link).catch((error: unknown) => {
+          console.error('Impossible d’ouvrir le lien Deezer :', error)
+        })
+      }
+    }
     showOnReady = true
     showMainWindow()
   })
@@ -157,7 +162,7 @@ if (!app.requestSingleInstanceLock()) {
     const userData = app.getPath('userData')
     closeBehavior = loadCloseBehavior(userData)
     configureNavigation()
-    mainWindow = createMainWindow()
+    mainWindow = createMainWindow(pendingLink ?? DEEZER_URL)
     try {
       appTray = createTray(mainWindow, installedDeb, {
         getCloseBehavior: () => closeBehavior,
