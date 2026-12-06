@@ -61,6 +61,10 @@ Elle nécessite FUSE 2 (`libfuse2` ou `libfuse2t64`, suivant la version d’Ubun
 
 L’application affiche le lecteur web officiel Deezer. L’identification du navigateur retire les marqueurs propres à Electron tout en conservant la version réelle de Chromium ; cela ne change ni les codecs ni les capacités DRM. La lecture dépend toujours de la compatibilité de Deezer avec ce navigateur. Les sessions du navigateur sont conservées dans le profil utilisateur Electron.
 
+## Instance unique
+
+Une seule instance peut utiliser un même profil utilisateur. Si l’application est lancée une seconde fois, elle réaffiche la fenêtre déjà ouverte (même cachée dans le tray ou minimisée) sans créer un autre lecteur. Le verrou est propre au profil Electron : un profil de données distinct reste indépendant.
+
 ## Contrôles multimédias Linux (MPRIS)
 
 Chromium, intégré à Electron, publie déjà le lecteur Deezer sur D-Bus sous un nom du type `org.mpris.MediaPlayer2.chromium.instance<PID>`, avec l’identité `linux-music-client`. Il fournit l’état de lecture, le titre, l’artiste, l’album, la pochette ainsi que les commandes lecture/pause, suivant, précédent et recherche dans le titre. L’application n’ajoute donc **pas de second lecteur MPRIS**, qui ferait apparaître des contrôles en double.
@@ -87,6 +91,8 @@ printf 'abi <abi/4.0>,\ninclude <tunables/global>\nprofile linux-music-client "%
 sudo apparmor_parser -r /etc/apparmor.d/linux-music-client
 pnpm start
 ```
+
+**Après un `pnpm install` ou un changement de dépendances**, le chemin sous `node_modules/.pnpm/` peut changer même si la version d’Electron reste identique. Si l’erreur SUID réapparaît, ferme l’application et **réexécute tout le bloc ci-dessus** : `realpath` récupère le nouveau binaire et `apparmor_parser -r` remplace le profil de développement existant. Ne modifie pas les droits de `chrome-sandbox` dans `node_modules` pour contourner ce problème.
 
 Le profil `unconfined` est une exception AppArmor **limitée à ce chemin** pour permettre `userns` ; le sandbox Chromium reste actif. Ne lance pas ce client web avec `--no-sandbox` et ne désactive pas la restriction AppArmor globalement. Ce profil donne aussi le droit `userns` à tout autre binaire exécuté à ce chemin : ne place pas le projet dans un dossier accessible en écriture à d’autres utilisateurs.
 

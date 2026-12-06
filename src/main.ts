@@ -108,22 +108,38 @@ function createMainWindow(): BrowserWindow {
   return window
 }
 
-void app.whenReady().then(() => {
-  configureNavigation()
-  mainWindow = createMainWindow()
-  try {
-    appTray = createTray(mainWindow)
-  } catch (error) {
-    console.error('Icône de tray indisponible :', error)
+function showMainWindow(): void {
+  if (!mainWindow || mainWindow.isDestroyed()) {
+    return
   }
 
-  app.on('activate', () => {
-    if (mainWindow && !mainWindow.isDestroyed()) {
-      mainWindow.show()
-      mainWindow.focus()
-    }
+  if (mainWindow.isMinimized()) {
+    mainWindow.restore()
+  }
+
+  mainWindow.show()
+  mainWindow.focus()
+}
+
+if (!app.requestSingleInstanceLock()) {
+  app.quit()
+} else {
+  app.on('second-instance', () => {
+    showMainWindow()
   })
-})
+
+  void app.whenReady().then(() => {
+    configureNavigation()
+    mainWindow = createMainWindow()
+    try {
+      appTray = createTray(mainWindow)
+    } catch (error) {
+      console.error('Icône de tray indisponible :', error)
+    }
+
+    app.on('activate', showMainWindow)
+  })
+}
 
 app.on('before-quit', () => {
   isQuitting = true
