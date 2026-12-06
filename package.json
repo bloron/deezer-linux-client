@@ -13,7 +13,7 @@
   "main": "dist/main.js",
   "scripts": {
     "build": "tsc --project tsconfig.json",
-    "build:linux": "pnpm build && electron-builder --linux AppImage deb",
+    "build:linux": "pnpm build && electron-builder --linux AppImage deb --publish never",
     "generate:icon": "node scripts/generate-icon.mjs",
     "start": "pnpm build && electron .",
     "typecheck": "tsc --project tsconfig.json --noEmit"

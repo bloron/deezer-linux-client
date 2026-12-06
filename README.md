@@ -26,6 +26,12 @@ pnpm typecheck
 pnpm build
 ```
 
+## Intégration continue
+
+[![CI](https://github.com/bloron/deezer-linux-client/actions/workflows/ci.yml/badge.svg)](https://github.com/bloron/deezer-linux-client/actions/workflows/ci.yml)
+
+Les push sur `main` et les pull requests déclenchent un workflow GitHub Actions sur Ubuntu 24.04. Il installe pnpm avec npm, vérifie TypeScript et construit l’AppImage et le `.deb`. Les deux paquets sont téléchargeables pendant 14 jours dans la section **Artifacts** du run, depuis l’onglet [Actions](https://github.com/bloron/deezer-linux-client/actions). Le workflow ne crée **aucune release GitHub** et ne publie pas automatiquement les paquets.
+
 ## Paquets Linux
 
 Construire les deux paquets (x86-64 sur une machine x86-64) :
@@ -51,7 +57,7 @@ Pour lancer l’AppImage :
 ./release/deezer-linux-client-0.1.0-x86_64.AppImage
 ```
 
-Elle nécessite FUSE 2 (`libfuse2` ou `libfuse2t64`, suivant la version d’Ubuntu). Sans FUSE 2, l’extraction temporaire fonctionne sur certaines machines avec `APPIMAGE_EXTRACT_AND_RUN=1 ./release/deezer-linux-client-0.1.0-x86_64.AppImage`, mais elle est plus lente. L’AppImage n’installe **pas** de profil AppArmor : si le sandbox Chromium échoue avec `No usable sandbox`, privilégie le `.deb` plutôt que `--no-sandbox`. L’installation et la lecture avec le `.deb` restent à valider sur une machine équipée d’Ubuntu/Debian ; seule la construction des deux paquets et le démarrage de l’AppImage par extraction ont été testés ici.
+Elle nécessite FUSE 2 (`libfuse2` ou `libfuse2t64`, suivant la version d’Ubuntu). Sans FUSE 2, l’extraction temporaire fonctionne sur certaines machines avec `APPIMAGE_EXTRACT_AND_RUN=1 ./release/deezer-linux-client-0.1.0-x86_64.AppImage`, mais elle est plus lente. L’AppImage n’installe **pas** de profil AppArmor : si le sandbox Chromium échoue avec `No usable sandbox`, privilégie le `.deb` plutôt que `--no-sandbox`. L’installation, la connexion, la lecture et le tray ont été validés avec le `.deb` sur Ubuntu ; l’AppImage n’a été démarrée ici que par extraction, sans test de lecture.
 
 L’application affiche le lecteur web officiel Deezer. L’identification du navigateur retire les marqueurs propres à Electron tout en conservant la version réelle de Chromium ; cela ne change ni les codecs ni les capacités DRM. La lecture dépend toujours de la compatibilité de Deezer avec ce navigateur. Les sessions du navigateur sont conservées dans le profil utilisateur Electron.
 
