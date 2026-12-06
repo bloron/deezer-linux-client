@@ -62,6 +62,8 @@ Elle nécessite FUSE 2 (`libfuse2` ou `libfuse2t64`, suivant la version d’Ubun
 
 L’application affiche le lecteur web officiel Deezer. L’identification du navigateur retire les marqueurs propres à Electron tout en conservant la version réelle de Chromium ; cela ne change ni les codecs ni les capacités DRM. La lecture dépend toujours de la compatibilité de Deezer avec ce navigateur. Les sessions du navigateur sont conservées dans le profil utilisateur Electron.
 
+La barre de menus native Electron est masquée par défaut ; appuie sur **Alt** pour l’afficher temporairement. Les menus de Deezer et celui du tray restent inchangés.
+
 ## Instance unique
 
 Une seule instance peut utiliser un même profil utilisateur. Si l’application est lancée une seconde fois, elle réaffiche la fenêtre déjà ouverte (même cachée dans le tray ou minimisée) sans créer un autre lecteur. Le verrou est propre au profil Electron : un profil de données distinct reste indépendant.

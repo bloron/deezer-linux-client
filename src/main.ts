@@ -80,6 +80,7 @@ function createMainWindow(initialUrl: string): BrowserWindow {
   let closeRequested = false
   const window = new BrowserWindow({
     show: false,
+    autoHideMenuBar: true,
     title: 'Client musical Linux',
     icon: join(app.getAppPath(), 'assets', 'icon.png'),
     width: 1200,
