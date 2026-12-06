@@ -2,6 +2,8 @@
 
 Projet provisoire d’un client Deezer non officiel pour Linux, sans affiliation avec Deezer.
 
+> **Prototype expérimental** — Ce projet n’a pas vocation à être distribué à grande échelle. Son fonctionnement, sa sécurité et sa compatibilité avec Deezer ne sont pas garantis. Chacun peut l’utiliser à ses propres risques.
+
 Code distribué sous licence [GPL-3.0-only](LICENSE).
 
 ## Prérequis
