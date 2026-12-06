@@ -1,0 +1,78 @@
+# Client musical Linux
+
+Projet provisoire d’un client Deezer non officiel pour Linux, sans affiliation avec Deezer.
+
+Code distribué sous licence [GPL-3.0-only](LICENSE).
+
+## Prérequis
+
+- Node.js 24 LTS (voir `.nvmrc`)
+- pnpm 12.26.0, installé globalement avec npm
+- Une connexion internet et un compte Deezer
+
+## Développement
+
+```bash
+nvm use
+npm install --global pnpm@12.26.0
+pnpm install
+pnpm start
+```
+
+## Vérifications
+
+```bash
+pnpm typecheck
+pnpm build
+```
+
+L’application affiche le lecteur web officiel Deezer. L’identification du navigateur retire les marqueurs propres à Electron tout en conservant la version réelle de Chromium ; cela ne change ni les codecs ni les capacités DRM. La lecture dépend toujours de la compatibilité de Deezer avec ce navigateur. Les sessions du navigateur sont conservées dans le profil utilisateur Electron. MPRIS et l’icône de tray ne sont pas encore implémentés.
+
+## Sandbox sur Ubuntu
+
+Sur Ubuntu 23.10+, AppArmor peut refuser la création des namespaces du sandbox Chromium pour le binaire Electron installé dans `node_modules`. Si `pnpm start` échoue avec `No usable sandbox`, crée un profil **ciblé sur le chemin absolu du binaire** (à refaire si ce chemin change après une mise à jour d’Electron) :
+
+```bash
+ELECTRON_BIN="$(realpath node_modules/electron/dist/electron)"
+printf 'abi <abi/4.0>,\ninclude <tunables/global>\nprofile linux-music-client "%s" flags=(unconfined) {\n  userns,\n}\n' "$ELECTRON_BIN" | sudo tee /etc/apparmor.d/linux-music-client > /dev/null
+sudo apparmor_parser -r /etc/apparmor.d/linux-music-client
+pnpm start
+```
+
+Le profil `unconfined` est une exception AppArmor **limitée à ce chemin** pour permettre `userns` ; le sandbox Chromium reste actif. Ne lance pas ce client web avec `--no-sandbox` et ne désactive pas la restriction AppArmor globalement. Ce profil donne aussi le droit `userns` à tout autre binaire exécuté à ce chemin : ne place pas le projet dans un dossier accessible en écriture à d’autres utilisateurs.
+
+### Retirer l’autorisation AppArmor
+
+Ferme d’abord l’application, puis décharge le profil **avant** de supprimer son fichier :
+
+```bash
+sudo apparmor_parser -R /etc/apparmor.d/linux-music-client
+sudo rm /etc/apparmor.d/linux-music-client
+```
+
+Cette procédure ne retire que l’exception `userns` créée pour ce projet ; elle ne change pas la configuration globale d’AppArmor. Sans autre méthode de sandbox configurée, `pnpm start` échouera de nouveau avec `No usable sandbox` sur les systèmes concernés.
+
+## Limites de cette étape
+
+Seuls `deezer.com`, `www.deezer.com` et `account.deezer.com` peuvent s’ouvrir dans l’application. Les autres liens HTTPS s’ouvrent dans le navigateur système ; les liens non HTTPS sont bloqués. Certains parcours de connexion utilisant un fournisseur externe peuvent donc ne pas fonctionner pour l’instant. Les permissions web (microphone, notifications, etc.) sont refusées.
+
+## Diagnostic de lecture
+
+Si Deezer affiche « cette version de ton navigateur » ou refuse de lire un morceau, vérifie d’abord que la lecture fonctionne sur le même compte dans un Chrome ou Firefox récent. Pour examiner le navigateur intégré, ouvre les outils de développement :
+
+```bash
+DEEZER_DEBUG=1 pnpm start
+```
+
+Dans l’onglet **Console**, exécute la commande suivante **sur la page Deezer** :
+
+```js
+({
+  userAgent: navigator.userAgent,
+  brands: navigator.userAgentData?.brands,
+  audio: ['audio/mpeg', 'audio/mp4; codecs="mp4a.40.2"', 'audio/ogg; codecs="vorbis"']
+    .map(type => [type, document.createElement('audio').canPlayType(type)])
+})
+```
+
+Après chaque modification de l’identification du navigateur, ferme et relance complètement l’application avant de réessayer la lecture. Compare ces résultats avec ceux de Chrome ou Firefox. Ne partage pas de captures des onglets *Network* ou *Application* : ils peuvent contenir des identifiants de session. Ce diagnostic ne prouve pas à lui seul la compatibilité avec une éventuelle protection DRM ; il aide à distinguer un navigateur refusé d’un codec manquant.
